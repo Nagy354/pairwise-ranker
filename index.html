@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pairwise Ranker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quick, playful, decisive — a head-to-head bracket.
+   IDEA: two cards face off like a versus screen; the winner climbs a ladder.
+   PICTURE: the two big matchup cards ARE the picture, with a VS badge between.
+   COLOUR and TYPE: ink-navy ground, warm paper cards, one hot coral accent; Archivo + Inter.
+   LAYOUT: one centred column — list input, then the matchup, then the ranked ladder. */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#141826);--ink:light-dark(#1b2033,#eceaf2);--dim:light-dark(#6b6f80,#9aa0b5);--card:light-dark(#fffdf8,#1f2538);--line:light-dark(#ddd6c6,#2f364c);--acc:#ff5a4e;--acc2:light-dark(#2b3a8c,#8fa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.vs,.big{font-family:Archivo,Inter,sans-serif}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px) 64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-.5px}
+header p{margin:6px 0 0;color:var(--dim);max-width:52ch}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+<header>
+  <div>
+    <h1>Pairwise Ranker</h1>
+    <p>Rank anything by choosing between two at a time. It uses binary insertion, so you answer far fewer matchups than comparing every pair.</p>
+  </div>
+</header>
+
+<style>
+#setup textarea{width:100%;min-height:200px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:16px;line-height:1.6;resize:vertical}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.count{color:var(--dim);font-size:14px;margin-right:auto}
+.sample{font-size:13px;color:var(--dim);margin:8px 0 0}
+</style>
+<section id="setup">
+  <label for="list" style="font-weight:600;display:block;margin-bottom:8px">Your items, one per line</label>
+  <textarea id="list" spellcheck="false" placeholder="Paste or type items, each on its own line"></textarea>
+  <p class="sample" id="sampleNote">Sample list shown, replace it with your own.</p>
+  <div class="bar">
+    <span class="count" id="count">0 items</span>
+    <button id="shuffle" title="Shuffle the order (does not change the result)">Shuffle</button>
+    <button id="start" class="primary">Start ranking</button>
+  </div>
+</section>
+
+<style>
+#duel{display:none;margin-top:8px}
+.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin-bottom:8px}
+.track{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:22px}
+.track i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:14px}
+.pick{min-height:clamp(150px,28vw,230px);border-radius:20px;border:2px solid var(--line);background:var(--card);padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 10px 26px rgb(0 0 0 / .08);transition:transform .12s,border-color .12s}
+.pick:hover{border-color:var(--acc);transform:translateY(-3px)}
+.pick .big{font-size:clamp(20px,3.4vw,30px);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.pick kbd{margin-top:14px;font:600 12px Inter,sans-serif;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.vs{align-self:center;width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:20px}
+.under{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+@media(max-width:600px){.arena{grid-template-columns:1fr}.vs{justify-self:center;width:46px;height:46px;font-size:16px;margin:-4px 0}}
+</style>
+<section id="duel" aria-live="polite">
+  <div class="prog"><span id="progText">Matchup 1</span><span>Which ranks higher?</span></div>
+  <div class="track"><i id="progBar"></i></div>
+  <div class="arena">
+    <button class="pick" id="left"><span class="big" id="leftT"></span><kbd>← or 1</kbd></button>
+    <div class="vs" aria-hidden="true">VS</div>
+    <button class="pick" id="right"><span class="big" id="rightT"></span><kbd>→ or 2</kbd></button>
+  </div>
+  <div class="under">
+    <button id="tie">About equal <span style="color:var(--dim);font-weight:500">(=)</span></button>
+    <button id="undo">Undo <span style="color:var(--dim);font-weight:500">(Backspace)</span></button>
+    <button id="edit">Edit list</button>
+  </div>
+</section>
+
+<style>
+#result{display:none;margin-top:8px}
+#result h2{font-size:32px;margin:0 0 14px;line-height:1.05}
+ol.ladder{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ladder li{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.ladder .n{font:900 22px Archivo,sans-serif;color:var(--dim)}
+.ladder li:nth-child(-n+3) .n{color:var(--acc)}
+.ladder li:first-child{border:2px solid var(--acc)}
+.ladder .t{font-weight:600;overflow-wrap:anywhere}
+.ladder .eq{font-size:12px;color:var(--dim);font-weight:500;margin-left:6px}
+#copied{color:var(--dim);font-size:14px}
+</style>
+<section id="result">
+  <h2>Your ranking</h2>
+  <ol class="ladder" id="ladder"></ol>
+  <div class="bar">
+    <span class="count" id="doneInfo"></span>
+    <span id="copied"></span>
+    <button id="copy">Copy list</button>
+    <button id="undo2">Undo last</button>
+    <button id="again" class="primary">New ranking</button>
+  </div>
+</section>
+
+</div>
+<div id="toast" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'pairwise-ranker-v1';
+const SAMPLE = 'Spirited Away\nYour Name\nPerfect Blue\nAkira\nPrincess Mononoke\nA Silent Voice\nWolf Children\nWeathering with You';
+// state: items in insertion order, answers given so far ('a' = first shown item wins, 'b' = second, 't' = tie)
+let st = {text:SAMPLE, items:[], answers:[], phase:'setup', sample:true};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.text === 'string') st = s; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+// Every non-empty line is an item; duplicates are merged (case-insensitive)
+function parse(text) {
+  const seen = new Set(), out = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const t = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim();   // strips "- ", "1. " bullets
+    if (t && !seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); out.push(t); }
+  }
+  return out;
+}
+
+// Binary insertion sort, replayed from the answers each time so Undo is just "drop the last answer".
+// sorted[0] is the top. Returns the next question, or the finished ranking.
+function run() {
+  const items = st.items, sorted = [items[0]], ties = new Set();
+  let ai = 0;
+  for (let i = 1; i < items.length; i++) {
+    const x = items[i];
+    let lo = 0, hi = sorted.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (ai >= st.answers.length) return {q:{x, y:sorted[mid]}, asked:ai, i};
+      const a = st.answers[ai++];
+      if (a === 'a') hi = mid;
+      else if (a === 'b') lo = mid + 1;
+      else { ties.add(x); lo = hi = mid + 1; }   // tie: place right after, mark as equal
+    }
+    sorted.splice(lo, 0, x);
+  }
+  return {done:sorted, ties, asked:ai};
+}
+// Worst-case total questions for binary insertion of n items
+const maxQ = n => { let s = 0; for (let k = 1; k < n; k++) s += Math.ceil(Math.log2(k + 1)); return s; };
+
+function show() {
+  $('setup').style.display = st.phase === 'setup' ? 'block' : 'none';
+  $('duel').style.display = st.phase === 'duel' ? 'block' : 'none';
+  $('result').style.display = st.phase === 'result' ? 'block' : 'none';
+  if (st.phase === 'setup') {
+    if ($('list').value !== st.text) $('list').value = st.text;
+    const n = parse(st.text).length;
+    $('count').textContent = `${n} item${n === 1 ? '' : 's'} · about ${maxQ(n)} matchups at most (every pair would be ${n * (n - 1) / 2})`;
+    $('sampleNote').style.display = st.sample ? 'block' : 'none';
+    $('start').disabled = n < 2;
+    return;
+  }
+  const r = run();
+  if (r.done) {
+    st.phase = 'result';
+    $('setup').style.display = $('duel').style.display = 'none'; $('result').style.display = 'block';
+    let rank = 0;
+    $('ladder').innerHTML = r.done.map((t, i) => {
+      if (!(i > 0 && r.ties.has(t))) rank = i + 1;
+      return `<li><span class="n">${rank}</span><span class="t">${esc(t)}${r.ties.has(t) ? '<span class="eq">= tied with above</span>' : ''}</span></li>`;
+    }).join('');
+    $('doneInfo').textContent = `${r.done.length} items ranked in ${r.asked} matchups`;
+    $('copied').textContent = '';
+    save(); return;
+  }
+  st.phase = 'duel';
+  // swap sides on alternate questions so neither side is always the new item
+  const flip = r.asked % 2 === 1;
+  cur = {flip};
+  $('leftT').textContent = flip ? r.q.y : r.q.x;
+  $('rightT').textContent = flip ? r.q.x : r.q.y;
+  const total = maxQ(st.items.length);
+  $('progText').textContent = `Matchup ${r.asked + 1} · item ${r.i + 1} of ${st.items.length}`;
+  $('progBar').style.width = Math.min(100, r.asked / total * 100) + '%';
+  $('undo').disabled = !st.answers.length;
+  save();
+}
+let cur = {flip:false};
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function answer(side) {          // side: 'left' | 'right' | 'tie'
+  if (st.phase !== 'duel') return;
+  let a = side === 'tie' ? 't' : (side === 'left') !== cur.flip ? 'a' : 'b';
+  st.answers.push(a); show();
+}
+function undo() {
+  if (!st.answers.length) return;
+  st.answers.pop(); st.phase = 'duel'; show();
+}
+
+$('list').addEventListener('input', e => { st.text = e.target.value; st.sample = false; show(); save(); });
+$('list').addEventListener('focus', () => { if (st.sample) { st.text = ''; st.sample = false; show(); } }, {once:true});
+$('shuffle').onclick = () => {
+  const a = parse(st.text);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  st.text = a.join('\n'); st.sample = false; show(); save();
+};
+$('start').onclick = () => {
+  const items = parse(st.text); if (items.length < 2) return;
+  st.items = items; st.answers = []; st.phase = 'duel'; show();
+};
+$('left').onclick = () => answer('left');
+$('right').onclick = () => answer('right');
+$('tie').onclick = () => answer('tie');
+$('undo').onclick = undo;
+$('undo2').onclick = undo;
+$('edit').onclick = () => { st.phase = 'setup'; show(); save(); };
+$('again').onclick = () => { st.phase = 'setup'; st.answers = []; show(); save(); };
+$('copy').onclick = () => {
+  const r = run(); if (!r.done) return;
+  const text = r.done.map((t, i) => `${i + 1}. ${t}`).join('\n');
+  navigator.clipboard.writeText(text).then(() => $('copied').textContent = 'Copied!', () => $('copied').textContent = 'Copy blocked: select the list and copy it.');
+};
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (st.phase === 'duel') {
+    if (e.key === 'ArrowLeft' || e.key === '1') { e.preventDefault(); answer('left'); }
+    else if (e.key === 'ArrowRight' || e.key === '2') { e.preventDefault(); answer('right'); }
+    else if (e.key === '=' || e.key === '0') { e.preventDefault(); answer('tie'); }
+  }
+  if (e.key === 'Backspace' && st.phase !== 'setup') { e.preventDefault(); undo(); }
+});
+show();
+}
+</script>
+</body>
+</html>
