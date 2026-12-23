@@ -4,14 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pairwise Ranker</title>
+<meta name="description" content="Rank any list by picking between two items at a time. Far fewer choices than comparing every pair.">
+<link rel="canonical" href="https://nagy354.github.io/pairwise-ranker/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nagy354.github.io/pairwise-ranker/">
+<meta property="og:title" content="Pairwise Ranker">
+<meta property="og:description" content="Rank any list by picking between two items at a time. Far fewer choices than comparing every pair.">
+<meta property="og:image" content="https://nagy354.github.io/pairwise-ranker/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231b2033%22/%3E%3Crect x=%228%22 y=%2218%22 width=%2221%22 height=%2228%22 rx=%224%22 fill=%22%23fffdf7%22/%3E%3Crect x=%2235%22 y=%2218%22 width=%2221%22 height=%2228%22 rx=%224%22 fill=%22%23ff5a4d%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: quick, playful, decisive — a head-to-head bracket.
-   IDEA: two cards face off like a versus screen; the winner climbs a ladder.
-   PICTURE: the two big matchup cards ARE the picture, with a VS badge between.
-   COLOUR and TYPE: ink-navy ground, warm paper cards, one hot coral accent; Archivo + Inter.
-   LAYOUT: one centred column — list input, then the matchup, then the ranked ladder. */
 :root{color-scheme:light dark;--bg:light-dark(#f3efe6,#141826);--ink:light-dark(#1b2033,#eceaf2);--dim:light-dark(#6b6f80,#9aa0b5);--card:light-dark(#fffdf8,#1f2538);--line:light-dark(#ddd6c6,#2f364c);--acc:#ff5a4e;--acc2:light-dark(#2b3a8c,#8fa2ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
