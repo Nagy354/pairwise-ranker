@@ -14,110 +14,129 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231b2033%22/%3E%3Crect x=%228%22 y=%2218%22 width=%2221%22 height=%2228%22 rx=%224%22 fill=%22%23fffdf7%22/%3E%3Crect x=%2235%22 y=%2218%22 width=%2221%22 height=%2228%22 rx=%224%22 fill=%22%23ff5a4d%22/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 0h16v32H0z' fill='%23ee4b36'/%3E%3Cpath d='M16 0h16v32H16z' fill='%2338b454'/%3E%3Cg fill='none' stroke='%23000' stroke-width='2.500'%3E%3Ccircle cx='16' cy='16' r='9.500'/%3E%3Ccircle cx='16' cy='16' r='4.500'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#141826);--ink:light-dark(#1b2033,#eceaf2);--dim:light-dark(#6b6f80,#9aa0b5);--card:light-dark(#fffdf8,#1f2538);--line:light-dark(#ddd6c6,#2f364c);--acc:#ff5a4e;--acc2:light-dark(#2b3a8c,#8fa2ff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.vs,.big{font-family:Archivo,Inter,sans-serif}
-button,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
-button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
-.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px) 64px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* An eye test. Red and green halves are the optician's duochrome test, the ranking is the letter
+   chart, and the pale green is the wall behind it. */
+@font-face { font-family: Archivo; src: url(archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root { --wall: #c4dacd; --red: #ee4b36; --green: #38b454; --ink: #000; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--wall); color: var(--ink); font: 400 17px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; min-height: 100vh; min-height: 100dvh; }
+button, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; min-height: 46px; border: 2px solid #000; background: #fff; padding: 0 18px; border-radius: 0; font-weight: 600; }
+button:hover:not(:disabled) { background: #000; color: #fff; }
+button:disabled { opacity: .35; cursor: default; }
+:focus-visible { outline: 4px solid #1a49d6; outline-offset: 2px; }
+.primary { background: #000; color: #fff; }
+.primary:hover:not(:disabled) { background: #fff; color: #000; }
+section { display: none; }
+body[data-phase="setup"] #setup, body[data-phase="result"] #result { display: block; }
+.opto, .chart .t { font-stretch: 125%; font-weight: 800; text-transform: uppercase; line-height: 1; }
+
+/* start: the title is the chart */
+#setup { max-width: 1120px; margin: 0 auto; padding: clamp(16px, 4vw, 52px) clamp(14px, 4vw, 40px) 40px; }
+.room { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(22px, 4vw, 56px); align-items: start; }
+.chart { background: #fff; text-align: center; padding: clamp(24px, 4vw, 46px) clamp(14px, 3vw, 34px); position: relative; }
+.chart h1 { margin: 0; font-size: inherit; font-weight: 800; }
+.chart h1 span { display: block; }
+.chart .c1 { font-size: clamp(80px, 11.500vw, 138px); letter-spacing: .03em; } .chart .c2 { font-size: clamp(56px, 7.800vw, 94px); letter-spacing: .05em; margin-top: .2em; }
+.chart .c3 { font-size: clamp(34px, 4.700vw, 56px); letter-spacing: .07em; margin-top: .3em; }
+.bar2 { height: 5px; background: var(--green); margin: 20px auto 18px; width: 78%; }
+.c4 { font-size: 19px; line-height: 1.4; font-weight: 600; margin: 0 auto 10px; max-width: 26em; }
+.c5 { font-size: 13px; line-height: 1.5; margin: 0 auto; max-width: 36em; }
+label { display: block; font-weight: 700; font-size: 20px; margin-bottom: 8px; }
+textarea { display: block; width: 100%; min-height: 268px; border: 2px solid #000; background: #fff; padding: 12px 14px; font-size: 17px; line-height: 1.55; resize: vertical; border-radius: 0; }
+.bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.count { margin-right: auto; } #setup .count { width: 100%; margin: 0; }
+.sample { margin: 8px 0 0; font-size: 15px; }
+
+/* the question */
+body[data-phase="duel"] #duel { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; height: 100dvh; }
+.ask { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px clamp(14px, 3vw, 30px) 11px; background: #fff; }
+.ask b { font-size: clamp(19px, 3vw, 28px); font-weight: 700; }
+.track { height: 5px; background: #fff; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+.track i { display: block; height: 100%; background: #000; width: 0; }
+.arena { display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+.pick { border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 4vh, 40px); padding: 18px clamp(12px, 3vw, 44px); min-height: 0; overflow: hidden; }
+#left { background: var(--red); } #right { background: var(--green); }
+.pick:hover:not(:disabled) { color: #000; } #left:hover { background: #ff6a55; } #right:hover { background: #54cc6e; }
+.pick:active .ring { transform: scale(.93); }
+.pick .big { font-size: clamp(25px, 4.800vw, 66px); font-weight: 800; font-stretch: 112%; line-height: 1.08; overflow-wrap: anywhere; }
+.ring { width: clamp(76px, 17vh, 150px); aspect-ratio: 1; border-radius: 50%; border: solid #000; border-width: clamp(6px, 1.400vh, 12px); display: grid; place-items: center; font-weight: 800; font-size: clamp(32px, 8vh, 70px); line-height: 1; flex: none; }
+.under { display: flex; gap: 10px; padding: 12px clamp(14px, 3vw, 30px); background: #fff; flex-wrap: wrap; }
+.under #tie { margin-right: auto; }
+.under kbd, .under small { font: inherit; font-weight: 400; font-size: 14px; }
+
+/* the result */
+#result { max-width: 900px; margin: 0 auto; padding: clamp(14px, 3vw, 36px) clamp(10px, 3vw, 24px) 40px; }
+#result h2 { margin: 0 0 12px; font-size: 20px; }
+ol.chart { list-style: none; margin: 0; padding: clamp(24px, 5vw, 52px) clamp(8px, 2vw, 24px) clamp(26px, 5vw, 50px); display: grid; gap: clamp(10px, 1.800vw, 20px); }
+.chart li { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; }
+.chart .n { font-size: 14px; text-align: left; } .chart .r { text-align: right; }
+.chart .t { letter-spacing: .03em; overflow-wrap: anywhere; line-height: 1.04; }
+/* real charts have a green bar and a red bar; here they mark the top 3 and the top 10 */
+.chart li[data-rank="3"]:has(+ li:not([data-rank="3"])), .chart li[data-rank="10"]:has(+ li:not([data-rank="10"])) { padding-bottom: clamp(14px, 2vw, 22px); background: linear-gradient(var(--green), var(--green)) center bottom / 72% 5px no-repeat; }
+.chart li[data-rank="10"]:has(+ li:not([data-rank="10"])) { background-image: linear-gradient(var(--red), var(--red)); }
+
+@media (max-width: 760px) {
+  .room { grid-template-columns: 1fr; } textarea { min-height: 190px; }
+  .arena { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .pick { flex-direction: row; justify-content: flex-start; text-align: left; padding: 14px 18px; } .pick .big { font-size: clamp(24px, 7.600vw, 44px); }
+  .ring { width: 74px; border-width: 7px; font-size: 32px; }
+  .under { gap: 8px; padding: 10px; } .under button { padding: 0 6px; flex: 1 1 auto; font-size: 15px; } .under #tie { margin: 0; } .under kbd { display: none; }
+  .ask { flex-direction: column; gap: 0; } .chart li { grid-template-columns: 24px 1fr 30px; }
+}
 </style>
 </head>
-<body>
-<div class="wrap">
+<body data-phase="setup">
 
-<style>
-header{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-.5px}
-header p{margin:6px 0 0;color:var(--dim);max-width:52ch}
-.primary{background:var(--acc);border-color:var(--acc);color:#fff}
-</style>
-<header>
-  <div>
-    <h1>Pairwise Ranker</h1>
-    <p>Rank anything by choosing between two at a time. It uses binary insertion, so you answer far fewer matchups than comparing every pair.</p>
-  </div>
-</header>
-
-<style>
-#setup textarea{width:100%;min-height:200px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:16px;line-height:1.6;resize:vertical}
-.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
-.count{color:var(--dim);font-size:14px;margin-right:auto}
-.sample{font-size:13px;color:var(--dim);margin:8px 0 0}
-</style>
 <section id="setup">
-  <label for="list" style="font-weight:600;display:block;margin-bottom:8px">Your items, one per line</label>
-  <textarea id="list" spellcheck="false" placeholder="Paste or type items, each on its own line"></textarea>
-  <p class="sample" id="sampleNote">Sample list shown, replace it with your own.</p>
-  <div class="bar">
-    <span class="count" id="count">0 items</span>
-    <button id="shuffle" title="Shuffle the order (does not change the result)">Shuffle</button>
-    <button id="start" class="primary">Start ranking</button>
+  <div class="room">
+    <div class="chart">
+      <h1 class="opto" aria-label="Pairwise Ranker"><span class="c1">Pair</span><span class="c2">wise</span><span class="c3">ranker</span></h1>
+      <div class="bar2"></div>
+      <p class="c4">Which is better, 1 or 2? Answer that a few times and your whole list is in order, from best to worst.</p>
+      <p class="c5">Each answer cuts the possible places for an item in half, so 20 items take about 60 to 70 questions and not all 190 pairs. Your list stays in this browser.</p>
+    </div>
+    <div>
+      <label for="list">What should be ranked? One per line.</label>
+      <textarea id="list" spellcheck="false" placeholder="Paste or type your list here"></textarea>
+      <p class="sample" id="sampleNote">These are examples. Click in the box and type your own.</p>
+      <div class="bar">
+        <span class="count" id="count"></span>
+        <button id="shuffle" title="Changes the order of the questions, not the result">Shuffle</button>
+        <button id="start" class="primary">Start the test</button>
+      </div>
+    </div>
   </div>
 </section>
 
-<style>
-#duel{display:none;margin-top:8px}
-.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin-bottom:8px}
-.track{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:22px}
-.track i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
-.arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:14px}
-.pick{min-height:clamp(150px,28vw,230px);border-radius:20px;border:2px solid var(--line);background:var(--card);padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 10px 26px rgb(0 0 0 / .08);transition:transform .12s,border-color .12s}
-.pick:hover{border-color:var(--acc);transform:translateY(-3px)}
-.pick .big{font-size:clamp(20px,3.4vw,30px);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
-.pick kbd{margin-top:14px;font:600 12px Inter,sans-serif;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
-.vs{align-self:center;width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:20px}
-.under{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
-@media(max-width:600px){.arena{grid-template-columns:1fr}.vs{justify-self:center;width:46px;height:46px;font-size:16px;margin:-4px 0}}
-</style>
 <section id="duel" aria-live="polite">
-  <div class="prog"><span id="progText">Matchup 1</span><span>Which ranks higher?</span></div>
-  <div class="track"><i id="progBar"></i></div>
+  <div>
+    <div class="ask"><b>Which is better, 1 or 2?</b><span id="progText"></span></div>
+    <div class="track"><i id="progBar"></i></div>
+  </div>
   <div class="arena">
-    <button class="pick" id="left"><span class="big" id="leftT"></span><kbd>← or 1</kbd></button>
-    <div class="vs" aria-hidden="true">VS</div>
-    <button class="pick" id="right"><span class="big" id="rightT"></span><kbd>→ or 2</kbd></button>
+    <button class="pick" id="left"><span class="ring">1</span><span class="big" id="leftT"></span></button>
+    <button class="pick" id="right"><span class="ring">2</span><span class="big" id="rightT"></span></button>
   </div>
   <div class="under">
-    <button id="tie">About equal <span style="color:var(--dim);font-weight:500">(=)</span></button>
-    <button id="undo">Undo <span style="color:var(--dim);font-weight:500">(Backspace)</span></button>
-    <button id="edit">Edit list</button>
+    <button id="tie">About the same <kbd>(=)</kbd></button>
+    <button id="undo">Go back <kbd>(Backspace)</kbd></button>
+    <button id="edit">Change the list</button>
   </div>
 </section>
 
-<style>
-#result{display:none;margin-top:8px}
-#result h2{font-size:32px;margin:0 0 14px;line-height:1.05}
-ol.ladder{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.ladder li{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
-.ladder .n{font:900 22px Archivo,sans-serif;color:var(--dim)}
-.ladder li:nth-child(-n+3) .n{color:var(--acc)}
-.ladder li:first-child{border:2px solid var(--acc)}
-.ladder .t{font-weight:600;overflow-wrap:anywhere}
-.ladder .eq{font-size:12px;color:var(--dim);font-weight:500;margin-left:6px}
-#copied{color:var(--dim);font-size:14px}
-</style>
 <section id="result">
-  <h2>Your ranking</h2>
-  <ol class="ladder" id="ladder"></ol>
+  <ol class="chart" id="ladder" aria-label="Your ranking"></ol>
   <div class="bar">
-    <span class="count" id="doneInfo"></span>
-    <span id="copied"></span>
-    <button id="copy">Copy list</button>
-    <button id="undo2">Undo last</button>
-    <button id="again" class="primary">New ranking</button>
+    <span class="count"><span id="doneInfo"></span> <span id="copied" role="status"></span></span>
+    <button id="undo2">Go back</button>
+    <button id="copy">Copy the list</button>
+    <button id="again" class="primary">Rank something else</button>
   </div>
 </section>
-
-</div>
-<div id="toast" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);"></div>
 
 <script>
 {
@@ -163,13 +182,11 @@ function run() {
 const maxQ = n => { let s = 0; for (let k = 1; k < n; k++) s += Math.ceil(Math.log2(k + 1)); return s; };
 
 function show() {
-  $('setup').style.display = st.phase === 'setup' ? 'block' : 'none';
-  $('duel').style.display = st.phase === 'duel' ? 'block' : 'none';
-  $('result').style.display = st.phase === 'result' ? 'block' : 'none';
+  document.body.dataset.phase = st.phase;
   if (st.phase === 'setup') {
     if ($('list').value !== st.text) $('list').value = st.text;
     const n = parse(st.text).length;
-    $('count').textContent = `${n} item${n === 1 ? '' : 's'} · about ${maxQ(n)} matchups at most (every pair would be ${n * (n - 1) / 2})`;
+    $('count').textContent = n < 2 ? 'Add at least two things.' : `${n} things. At most ${maxQ(n)} question${maxQ(n) === 1 ? '' : 's'}${n > 3 ? `, not ${n * (n - 1) / 2}` : ''}.`;
     $('sampleNote').style.display = st.sample ? 'block' : 'none';
     $('start').disabled = n < 2;
     return;
@@ -177,13 +194,14 @@ function show() {
   const r = run();
   if (r.done) {
     st.phase = 'result';
-    $('setup').style.display = $('duel').style.display = 'none'; $('result').style.display = 'block';
+    document.body.dataset.phase = 'result';
     let rank = 0;
     $('ladder').innerHTML = r.done.map((t, i) => {
       if (!(i > 0 && r.ties.has(t))) rank = i + 1;
-      return `<li><span class="n">${rank}</span><span class="t">${esc(t)}${r.ties.has(t) ? '<span class="eq">= tied with above</span>' : ''}</span></li>`;
+      return `<li data-rank="${rank}"><span class="n">${rank}</span><span class="t">${esc(t)}</span><span class="n r" aria-hidden="true">${r.ties.has(t) ? 'tied' : rank}</span></li>`;
     }).join('');
-    $('doneInfo').textContent = `${r.done.length} items ranked in ${r.asked} matchups`;
+    $('doneInfo').textContent = `${r.done.length} things in order after ${r.asked} question${r.asked === 1 ? '' : 's'}.`;
+    fit(); focusIn($('ladder'));
     $('copied').textContent = '';
     save(); return;
   }
@@ -194,11 +212,30 @@ function show() {
   $('leftT').textContent = flip ? r.q.y : r.q.x;
   $('rightT').textContent = flip ? r.q.x : r.q.y;
   const total = maxQ(st.items.length);
-  $('progText').textContent = `Matchup ${r.asked + 1} · item ${r.i + 1} of ${st.items.length}`;
+  $('progText').textContent = `Question ${r.asked + 1} of ${total} at most`;
   $('progBar').style.width = Math.min(100, r.asked / total * 100) + '%';
   $('undo').disabled = !st.answers.length;
+  focusIn($('leftT')); focusIn($('rightT'));
   save();
 }
+// A new question comes into focus, like a lens being swapped
+function focusIn(el) {
+  if (el.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    el.animate([{filter:'blur(12px)', opacity:.55}, {filter:'blur(0)', opacity:1}], {duration:260, easing:'ease-out'});
+}
+// The ranking as an eye chart: number 1 fills the line, every rank below is a step smaller
+function fit() {
+  const rows = [...$('ladder').children]; if (!rows.length) return;
+  const room = rows[0].querySelector('.t').clientWidth;
+  let size = Math.min(118, room / 4);
+  for (const li of rows) {
+    const t = li.querySelector('.t'), want = Math.max(14, size * Math.pow(.8, li.dataset.rank - 1));
+    t.style.fontSize = want + 'px'; t.style.whiteSpace = 'nowrap';
+    const wide = t.scrollWidth;
+    if (wide > room) { const px = want * room / wide * .985; t.style.fontSize = Math.max(14, px) + 'px'; if (li === rows[0]) size = Math.max(14, px); if (px < 14) t.style.whiteSpace = ''; }
+  }
+}
+addEventListener('resize', () => { if (st.phase === 'result') fit(); });
 let cur = {flip:false};
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -233,7 +270,7 @@ $('again').onclick = () => { st.phase = 'setup'; st.answers = []; show(); save()
 $('copy').onclick = () => {
   const r = run(); if (!r.done) return;
   const text = r.done.map((t, i) => `${i + 1}. ${t}`).join('\n');
-  navigator.clipboard.writeText(text).then(() => $('copied').textContent = 'Copied!', () => $('copied').textContent = 'Copy blocked: select the list and copy it.');
+  navigator.clipboard.writeText(text).then(() => $('copied').textContent = 'Copied.', () => $('copied').textContent = 'Your browser blocked copying. Select the list and copy it by hand.');
 };
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
